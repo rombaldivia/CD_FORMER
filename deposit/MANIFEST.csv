@@ -1,0 +1,21 @@
+run_directory,dataset,protocol,frames,seed,split_seed,variant,manuscript_table,manuscript_row,manuscript_column,metric_field,aggregation,parameters,gflops
+runs/xsub_t32_s7,NTU RGB+D 120,X-SUB,32,7,2027,full,Table 3,CD-Former 32 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11, 23, 123",11287416,23.867
+runs/xsub_t32_s11,NTU RGB+D 120,X-SUB,32,11,2027,full,Table 3,CD-Former 32 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11, 23, 123",11287416,23.867
+runs/xsub_t32_s23,NTU RGB+D 120,X-SUB,32,23,2027,full,Table 3,CD-Former 32 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11, 23, 123",11287416,23.867
+runs/xsub_t32_s123,NTU RGB+D 120,X-SUB,32,123,2027,full,Table 3,CD-Former 32 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11, 23, 123",11287416,23.867
+runs/xsub_t24_s7,NTU RGB+D 120,X-SUB,24,7,2027,full,Table 3,CD-Former 24 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11",11285880,16.8
+runs/xsub_t24_s11,NTU RGB+D 120,X-SUB,24,11,2027,full,Table 3,CD-Former 24 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11",11285880,16.8
+runs/xsub_t16_s7,NTU RGB+D 120,X-SUB,16,7,2027,full,Table 3,CD-Former 16 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11",11284344,10.4702
+runs/xsub_t16_s11,NTU RGB+D 120,X-SUB,16,11,2027,full,Table 3,CD-Former 16 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11",11284344,10.4702
+runs/xset_t32_s7,NTU RGB+D 120,X-SET,32,7,2027,full,Table 3,CD-Former 32 frames,X-SET,results.json : official_top1,"mean +/- SD over seeds 7, 11, 23, 123",11287416,23.867
+runs/xset_t32_s11,NTU RGB+D 120,X-SET,32,11,2027,full,Table 3,CD-Former 32 frames,X-SET,results.json : official_top1,"mean +/- SD over seeds 7, 11, 23, 123",11287416,23.867
+runs/xset_t32_s23,NTU RGB+D 120,X-SET,32,23,2027,full,Table 3,CD-Former 32 frames,X-SET,results.json : official_top1,"mean +/- SD over seeds 7, 11, 23, 123",11287416,23.867
+runs/xset_t32_s123,NTU RGB+D 120,X-SET,32,123,2027,full,Table 3,CD-Former 32 frames,X-SET,results.json : official_top1,"mean +/- SD over seeds 7, 11, 23, 123",11287416,23.867
+runs/xset_t24_s7,NTU RGB+D 120,X-SET,24,7,2027,full,Table 3,CD-Former 24 frames,X-SET,results.json : official_top1,"mean +/- SD over seeds 7, 11",11285880,16.8
+runs/xset_t24_s11,NTU RGB+D 120,X-SET,24,11,2027,full,Table 3,CD-Former 24 frames,X-SET,results.json : official_top1,"mean +/- SD over seeds 7, 11",11285880,16.8
+runs/xset_t16_s7,NTU RGB+D 120,X-SET,16,7,2027,full,Table 3,CD-Former 16 frames,X-SET,results.json : official_top1,"mean +/- SD over seeds 7, 11",11284344,10.4702
+runs/xset_t16_s11,NTU RGB+D 120,X-SET,16,11,2027,full,Table 3,CD-Former 16 frames,X-SET,results.json : official_top1,"mean +/- SD over seeds 7, 11",11284344,10.4702
+runs/ntu60_xsub_t32_s7,NTU RGB+D 60,X-SUB,32,7,2027,full,Table 1,CD-Former 32 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11",11275836,23.867
+runs/ntu60_xsub_t32_s11,NTU RGB+D 60,X-SUB,32,11,2027,full,Table 1,CD-Former 32 frames,X-SUB,results.json : official_top1,"mean +/- SD over seeds 7, 11",11275836,23.867
+runs/ntu60_xview_t32_s7,NTU RGB+D 60,X-VIEW,32,7,2027,full,Table 1,CD-Former 32 frames,X-VIEW,results.json : official_top1,"mean +/- SD over seeds 7, 11",11275836,23.867
+runs/ntu60_xview_t32_s11,NTU RGB+D 60,X-VIEW,32,11,2027,full,Table 1,CD-Former 32 frames,X-VIEW,results.json : official_top1,"mean +/- SD over seeds 7, 11",11275836,23.867
