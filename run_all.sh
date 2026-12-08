@@ -2,18 +2,19 @@
 # All runs of the revision. Seeds 42, 28, 128, 2025. Resume-safe: a run whose
 # predictions.npz exists is skipped.
 #
-#   PKL120=ntu120_3danno.pkl PKL60=ntu60_3danno.pkl OUT=runs bash run_all.sh
+#   PKL120=ntu120_3danno.pkl PKL60=ntu60_3danno.pkl OUT=runs_revision_baseline bash run_all.sh
 #
-# BLOCK=main   baseline + headreset, NTU120 xsub/xset and NTU60 xsub/xview,
-#              16/24/32 frames, 4 seeds
-# BLOCK=abl    ablations, 32 frames, X-Sub, seeds 42 and 28, NTU120 and NTU60
-#              (DATASETS=NTU60 for NTU60 only)
+# BLOCK=main   four training configurations, NTU120 xsub/xset and NTU60 xsub/xview,
+#              16/24/32 frames, seeds 42, 28, 128, 2025
+# BLOCK=abl    five architectural ablations, NTU120 xsub/xset, 32 frames,
+#              seeds 28 and 128; compare against baseline at the same seeds
 # BLOCK=all    both
-# Other filters: DATASETS, FRAMES, SEEDS, CONFIGS (e.g. CONFIGS="headreset noemb")
+# Filters: DATASETS, FRAMES, SEEDS, CONFIGS. Use a fresh OUT directory
+# for the corrected ablation recipe; do not reuse earlier two-stage ablation outputs.
 set -uo pipefail
 PKL120="${PKL120:-ntu120_3danno.pkl}"
 PKL60="${PKL60:-ntu60_3danno.pkl}"
-OUT="${OUT:-runs}"
+OUT="${OUT:-runs_revision_baseline}"
 BLOCK="${BLOCK:-main}"
 mkdir -p "$OUT"
 
@@ -31,14 +32,17 @@ protos() { [[ $1 == NTU120 ]] && echo "xsub xset" || echo "xsub xview"; }
 
 if [[ $BLOCK == main || $BLOCK == all ]]; then
   for ds in ${DATASETS:-NTU120 NTU60}; do for f in ${FRAMES:-32 24 16}; do
-    for cfg in ${CONFIGS:-baseline headreset}; do for p in $(protos "$ds"); do
+    for cfg in ${CONFIGS:-baseline headreset reset_no_freeze no_reset_no_freeze}; do for p in $(protos "$ds"); do
       for s in ${SEEDS:-42 28 128 2025}; do run "$ds" "$p" "$f" "$cfg" "$s"; done
   done; done; done; done
 fi
 if [[ $BLOCK == abl || $BLOCK == all ]]; then
-  # compared against headreset at the same dataset/frames/seeds (from BLOCK=main)
-  for ds in ${DATASETS:-NTU120 NTU60}; do for f in ${FRAMES:-32}; do for s in ${SEEDS:-42 28}; do
-    for cfg in ${CONFIGS:-reset_no_freeze no_reset_no_freeze notemb nojemb noemb poolcls poolavg}; do
-      run "$ds" xsub "$f" "$cfg" "$s"
-  done; done; done; done
+  # Architectural variants: one-stage baseline, matched dataset/frames/seeds.
+  for ds in ${DATASETS:-NTU120}; do for f in ${FRAMES:-32}; do
+    for p in $(protos "$ds"); do for s in ${SEEDS:-28 128}; do
+      for cfg in ${CONFIGS:-notemb nojemb noemb poolcls poolavg}; do
+        run "$ds" "$p" "$f" "$cfg" "$s"
+      done
+    done; done
+  done; done
 fi
