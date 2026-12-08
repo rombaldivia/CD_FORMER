@@ -6,8 +6,8 @@
 #
 # BLOCK=main   baseline + headreset, NTU120 xsub/xset and NTU60 xsub/xview,
 #              16/24/32 frames, 4 seeds
-# BLOCK=abl    ablations, 32 frames, X-Sub, seeds 42 and 28 (NTU120 by default;
-#              DATASETS="NTU120 NTU60" adds NTU60)
+# BLOCK=abl    ablations, 32 frames, X-Sub, seeds 42 and 28, NTU120 and NTU60
+#              (DATASETS=NTU60 for NTU60 only)
 # BLOCK=all    both
 # Other filters: DATASETS, FRAMES, SEEDS, CONFIGS (e.g. CONFIGS="headreset noemb")
 set -uo pipefail
@@ -37,7 +37,7 @@ if [[ $BLOCK == main || $BLOCK == all ]]; then
 fi
 if [[ $BLOCK == abl || $BLOCK == all ]]; then
   # compared against headreset at the same dataset/frames/seeds (from BLOCK=main)
-  for ds in ${DATASETS:-NTU120}; do for f in ${FRAMES:-32}; do for s in ${SEEDS:-42 28}; do
+  for ds in ${DATASETS:-NTU120 NTU60}; do for f in ${FRAMES:-32}; do for s in ${SEEDS:-42 28}; do
     for cfg in ${CONFIGS:-reset_no_freeze no_reset_no_freeze notemb nojemb noemb poolcls poolavg}; do
       run "$ds" xsub "$f" "$cfg" "$s"
   done; done; done; done

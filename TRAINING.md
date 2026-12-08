@@ -62,11 +62,17 @@ All main runs (`BLOCK=main`, the default: baseline and head reset, NTU120 X-Sub/
 PKL120=ntu120_3danno.pkl PKL60=ntu60_3danno.pkl OUT=runs bash run_all.sh
 ```
 
-Ablations (32 frames, X-Sub, seeds 42 and 28; NTU120 by default):
+Ablations (32 frames, X-Sub, seeds 42 and 28, NTU120 and NTU60: 28 runs):
 
 ```bash
-BLOCK=abl PKL120=ntu120_3danno.pkl OUT=runs bash run_all.sh
-BLOCK=abl DATASETS="NTU120 NTU60" PKL120=... PKL60=... bash run_all.sh   # both datasets
+BLOCK=abl PKL120=ntu120_3danno.pkl PKL60=ntu60_3danno.pkl OUT=runs bash run_all.sh
+```
+
+Only NTU RGB+D 60 (main runs, then its ablations):
+
+```bash
+DATASETS=NTU60 PKL60=ntu60_3danno.pkl OUT=runs bash run_all.sh
+DATASETS=NTU60 BLOCK=abl PKL60=ntu60_3danno.pkl OUT=runs bash run_all.sh
 ```
 
 The script prints one line per epoch (`E001  val_acc=81.23`) and, at the end, the
