@@ -12,11 +12,12 @@
 #   bash run_queue.sh
 #
 # Pick a subset with BLOCK:
-#   BLOCK=main32   the four 32-frame seeds, both protocols   (8 runs)
-#   BLOCK=support  16 and 24 frames, two seeds each          (8 runs)
-#   BLOCK=ntu60    NTU RGB+D 60 at 32 frames, two seeds      (4 runs)
-#   BLOCK=abl      the ablations, seed 7 only                (4 runs)
-#   BLOCK=all      everything, in priority order            (24 runs)
+# Seeds: 42, 28, 128, 2025.
+#   BLOCK=main32   NTU120 32 frames, 4 seeds, X-Sub + X-Set        (8 runs)
+#   BLOCK=support  NTU120 16 and 24 frames, 4 seeds, both protocols (16 runs)
+#   BLOCK=ntu60    NTU60 16/24/32 frames, 4 seeds, X-Sub + X-View   (24 runs)
+#   BLOCK=abl      ablations, NTU120 X-Sub 32f, seeds 42 and 28     (14 runs)
+#   BLOCK=all      everything, in priority order                   (62 runs)
 
 set -euo pipefail
 
@@ -48,46 +49,80 @@ else
 fi
 
 # ---------------------------------------------------------------- the queue
+# Seeds used by the team: 42, 28, 128, 2025 (seed 42 first everywhere).
 # Each entry: name|dataset|protocol|frames|seed|extra-flags
 MAIN32=(
-  "xsub_t32_s7|ntu120|xsub|32|7|"
-  "xset_t32_s7|ntu120|xset|32|7|"
-  "xsub_t32_s11|ntu120|xsub|32|11|"
-  "xset_t32_s11|ntu120|xset|32|11|"
-  "xsub_t32_s23|ntu120|xsub|32|23|"
-  "xset_t32_s23|ntu120|xset|32|23|"
-  "xsub_t32_s123|ntu120|xsub|32|123|"
-  "xset_t32_s123|ntu120|xset|32|123|"
+  "xsub_t32_s42|ntu120|xsub|32|42|"
+  "xset_t32_s42|ntu120|xset|32|42|"
+  "xsub_t32_s28|ntu120|xsub|32|28|"
+  "xset_t32_s28|ntu120|xset|32|28|"
+  "xsub_t32_s128|ntu120|xsub|32|128|"
+  "xset_t32_s128|ntu120|xset|32|128|"
+  "xsub_t32_s2025|ntu120|xsub|32|2025|"
+  "xset_t32_s2025|ntu120|xset|32|2025|"
 )
 SUPPORT=(
-  "xsub_t24_s7|ntu120|xsub|24|7|"
-  "xset_t24_s7|ntu120|xset|24|7|"
-  "xsub_t24_s11|ntu120|xsub|24|11|"
-  "xset_t24_s11|ntu120|xset|24|11|"
-  "xsub_t16_s7|ntu120|xsub|16|7|"
-  "xset_t16_s7|ntu120|xset|16|7|"
-  "xsub_t16_s11|ntu120|xsub|16|11|"
-  "xset_t16_s11|ntu120|xset|16|11|"
+  "xsub_t24_s42|ntu120|xsub|24|42|"
+  "xset_t24_s42|ntu120|xset|24|42|"
+  "xsub_t24_s28|ntu120|xsub|24|28|"
+  "xset_t24_s28|ntu120|xset|24|28|"
+  "xsub_t24_s128|ntu120|xsub|24|128|"
+  "xset_t24_s128|ntu120|xset|24|128|"
+  "xsub_t24_s2025|ntu120|xsub|24|2025|"
+  "xset_t24_s2025|ntu120|xset|24|2025|"
+  "xsub_t16_s42|ntu120|xsub|16|42|"
+  "xset_t16_s42|ntu120|xset|16|42|"
+  "xsub_t16_s28|ntu120|xsub|16|28|"
+  "xset_t16_s28|ntu120|xset|16|28|"
+  "xsub_t16_s128|ntu120|xsub|16|128|"
+  "xset_t16_s128|ntu120|xset|16|128|"
+  "xsub_t16_s2025|ntu120|xsub|16|2025|"
+  "xset_t16_s2025|ntu120|xset|16|2025|"
 )
 NTU60=(
-  "ntu60_xsub_t32_s7|ntu60|xsub|32|7|"
-  "ntu60_xview_t32_s7|ntu60|xview|32|7|"
-  "ntu60_xsub_t32_s11|ntu60|xsub|32|11|"
-  "ntu60_xview_t32_s11|ntu60|xview|32|11|"
+  "ntu60_xsub_t32_s42|ntu60|xsub|32|42|"
+  "ntu60_xview_t32_s42|ntu60|xview|32|42|"
+  "ntu60_xsub_t32_s28|ntu60|xsub|32|28|"
+  "ntu60_xview_t32_s28|ntu60|xview|32|28|"
+  "ntu60_xsub_t32_s128|ntu60|xsub|32|128|"
+  "ntu60_xview_t32_s128|ntu60|xview|32|128|"
+  "ntu60_xsub_t32_s2025|ntu60|xsub|32|2025|"
+  "ntu60_xview_t32_s2025|ntu60|xview|32|2025|"
+  "ntu60_xsub_t24_s42|ntu60|xsub|24|42|"
+  "ntu60_xview_t24_s42|ntu60|xview|24|42|"
+  "ntu60_xsub_t24_s28|ntu60|xsub|24|28|"
+  "ntu60_xview_t24_s28|ntu60|xview|24|28|"
+  "ntu60_xsub_t24_s128|ntu60|xsub|24|128|"
+  "ntu60_xview_t24_s128|ntu60|xview|24|128|"
+  "ntu60_xsub_t24_s2025|ntu60|xsub|24|2025|"
+  "ntu60_xview_t24_s2025|ntu60|xview|24|2025|"
+  "ntu60_xsub_t16_s42|ntu60|xsub|16|42|"
+  "ntu60_xview_t16_s42|ntu60|xview|16|42|"
+  "ntu60_xsub_t16_s28|ntu60|xsub|16|28|"
+  "ntu60_xview_t16_s28|ntu60|xview|16|28|"
+  "ntu60_xsub_t16_s128|ntu60|xsub|16|128|"
+  "ntu60_xview_t16_s128|ntu60|xview|16|128|"
+  "ntu60_xsub_t16_s2025|ntu60|xsub|16|2025|"
+  "ntu60_xview_t16_s2025|ntu60|xview|16|2025|"
 )
-# Editor priority 3 and Reviewer 5 comments 2 and 6.  Seed 7 throughout and
-# every other hyperparameter frozen: an ablation run with a different seed is
-# not an ablation, it is noise.  "vanilla" is the comparable standard
-# Transformer Reviewer 5 asks for; "two" quantifies what single-stream input
-# selection costs on the two-person interaction classes.
+# Editor priority 3 and Reviewer 5 comments 2 and 6.  NTU120 X-Sub, 32 frames,
+# seeds 42 and 28, every other hyperparameter frozen, so each variant is
+# compared with the full model trained on the same seeds and budget.
 ABL=(
-  "abl_vanilla|ntu120|xsub|32|7|--variant vanilla"
-  "abl_no_temb|ntu120|xsub|32|7|--variant no_temb"
-  "abl_no_jemb|ntu120|xsub|32|7|--variant no_jemb"
-  "abl_cls_only|ntu120|xsub|32|7|--variant cls_only"
-  "abl_avg_only|ntu120|xsub|32|7|--variant avg_only"
-  "abl_two_bodies|ntu120|xsub|32|7|--body-mode two"
-  "abl_uniform|ntu120|xsub|32|7|--sampling uniform"
+  "abl_vanilla_s42|ntu120|xsub|32|42|--variant vanilla"
+  "abl_no_temb_s42|ntu120|xsub|32|42|--variant no_temb"
+  "abl_no_jemb_s42|ntu120|xsub|32|42|--variant no_jemb"
+  "abl_cls_only_s42|ntu120|xsub|32|42|--variant cls_only"
+  "abl_avg_only_s42|ntu120|xsub|32|42|--variant avg_only"
+  "abl_two_bodies_s42|ntu120|xsub|32|42|--body-mode two"
+  "abl_uniform_s42|ntu120|xsub|32|42|--sampling uniform"
+  "abl_vanilla_s28|ntu120|xsub|32|28|--variant vanilla"
+  "abl_no_temb_s28|ntu120|xsub|32|28|--variant no_temb"
+  "abl_no_jemb_s28|ntu120|xsub|32|28|--variant no_jemb"
+  "abl_cls_only_s28|ntu120|xsub|32|28|--variant cls_only"
+  "abl_avg_only_s28|ntu120|xsub|32|28|--variant avg_only"
+  "abl_two_bodies_s28|ntu120|xsub|32|28|--body-mode two"
+  "abl_uniform_s28|ntu120|xsub|32|28|--sampling uniform"
 )
 
 case "$BLOCK" in

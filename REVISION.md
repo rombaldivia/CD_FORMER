@@ -36,10 +36,10 @@ same command. `BLOCK` selects a subset (`main32`, `support`, `abl`, `ntu60`).
 
 | Block | Runs | Answers |
 |---|---|---|
-| `main32` | 8 | Editor priority 1; Reviewer 7's seed protocol at 32 frames |
-| `support` | 8 | Reviewer 7's seed protocol at 16 and 24 frames |
-| `abl` | 7 | Editor priority 3; Reviewer 2 comment 2; Reviewer 5 comment 2 |
-| `ntu60` | 4 | One selection rule across Table 1 and Table 3 |
+| `main32` | 8 (seeds 42, 28, 128, 2025) | Editor priority 1; Reviewer 7's seed protocol at 32 frames |
+| `support` | 16 (seeds 42, 28, 128, 2025) | Reviewer 7's seed protocol at 16 and 24 frames |
+| `abl` | 14 (seeds 42 and 28) | Editor priority 3; Reviewer 2 comment 2; Reviewer 5 comment 2 |
+| `ntu60` | 24 (seeds 42, 28, 128, 2025; 16/24/32 frames) | One selection rule across Table 1 and Table 3 |
 
 `TRACK_BIAS=first` (the default) scores the official partition every epoch on
 the first run only, for analysis. That measurement never feeds selection; it

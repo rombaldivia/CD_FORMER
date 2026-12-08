@@ -356,8 +356,27 @@ def carve_validation(annotations, train_idx, group_key, held_out_groups, split_s
 # --------------------------------------------------------------------------
 # Train / evaluate.
 # --------------------------------------------------------------------------
-def load_model_checkpoint(model, path, device):
+def load_model_checkpoint(model, path, device, args=None):
     raw = torch.load(path, map_location=device, weights_only=False)
+    # Guard against cross-run initialisation (e.g. an X-Set stage 2 started from an
+    # X-Sub stage-1 checkpoint, whose training set contains X-Set test clips).
+    if args is not None:
+        cfg = raw.get("config") if isinstance(raw, dict) else None
+        if cfg is None:
+            if not args.allow_foreign_init:
+                raise RuntimeError(
+                    f"{path} carries no training config, so it cannot be checked against this "
+                    "run. Use a stage-1 checkpoint written by this script, or pass "
+                    "--allow-foreign-init if you are sure it was trained on this split.")
+        else:
+            keys = ("dataset", "protocol", "frames", "seed", "split_seed", "val_groups")
+            bad = {k: (cfg.get(k), getattr(args, k, None)) for k in keys
+                   if cfg.get(k) != getattr(args, k, None)}
+            if bad:
+                raise RuntimeError(
+                    f"Initialisation checkpoint {path} was trained with a different "
+                    f"run setting {bad} (checkpoint, this run). Stage 2 must start from the "
+                    "stage-1 checkpoint of the same dataset, protocol, frames, seed and split.")
     if isinstance(raw, dict) and "model" in raw:
         state = raw["model"]
     elif isinstance(raw, dict) and "state_dict" in raw:
@@ -589,7 +608,7 @@ def main(args):
         print("                     matches the published architecture")
 
     if args.init_checkpoint:
-        load_model_checkpoint(model, args.init_checkpoint, device)
+        load_model_checkpoint(model, args.init_checkpoint, device, args)
         print(f"Loaded initialisation checkpoint: {args.init_checkpoint}")
     if args.reset_head:
         reset_classification_head(model)
@@ -809,6 +828,10 @@ if __name__ == "__main__":
     p.add_argument("--micro-batch", type=int, default=20)
     p.add_argument("--accumulation-steps", type=int, default=20)
     p.add_argument("--eval-batch", type=int, default=32)
+
+    p.add_argument("--allow-foreign-init", dest="allow_foreign_init", action="store_true",
+
+        help="allow an --init-checkpoint without a stored training config (not recommended)")
 
     p.add_argument("--init-checkpoint", default="")
     p.add_argument("--reset-head", action="store_true")
