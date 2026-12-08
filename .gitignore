@@ -25,6 +25,7 @@ Thumbs.db
 *.log
 logs/
 runs/
+runs_revision_baseline/
 wandb/
 metrics/
 outputs/
