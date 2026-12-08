@@ -178,7 +178,10 @@ def run_stage(stage, model, args, comp, loaders, y_val, device, ckpt):
         if val_acc > best:
             best, stale = val_acc, 0
             torch.save({"model": model.state_dict(), "stage": stage, "epoch": ep,
-                        "val_acc": val_acc}, ckpt)
+                        "val_acc": val_acc,
+                        "run": dict(dataset=args.dataset, protocol=args.protocol,
+                                    frames=args.frames, config=args.config, seed=args.seed)},
+                       ckpt)
         else:
             stale += 1
             if stale >= args.patience:

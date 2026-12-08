@@ -30,6 +30,11 @@ Scientific Reports revision:
 Both: AdamW (lr 8e-3, weight decay 0.1), cosine schedule, effective batch 400
 (20 × 20 accumulation), up to 200 epochs per stage, patience 30.
 
+## Seeds
+
+Every configuration is trained with seeds **42, 28, 128 and 2025**, one
+independent run per seed; tables report mean ± SD over the four.
+
 ## Run
 
 ```bash
@@ -37,9 +42,17 @@ python cdformer_train.py --pkl ntu120_3danno.pkl --dataset NTU120 --protocol xsu
     --frames 32 --config headreset --seed 42 --out runs
 ```
 
+All runs (both configurations, NTU120 X-Sub/X-Set and NTU60 X-Sub/X-View,
+16/24/32 frames, the four seeds):
+
+```bash
+PKL120=ntu120_3danno.pkl PKL60=ntu60_3danno.pkl OUT=runs bash run_all.sh
+```
+
 The script prints one line per epoch (`E001  val_acc=81.23`) and, at the end, the
 test accuracy once. Each run folder holds `stage1_best.pth` (head reset only),
-`best_model.pth`, `predictions.npz` (test `sample_ids`, `targets`, `predictions`)
+`best_model.pth` (each checkpoint stores its dataset, protocol, frames,
+config and seed), `predictions.npz` (test `sample_ids`, `targets`, `predictions`)
 and `config.json` (settings, split sizes and SHA-256 of the checkpoints).
 
 The NTU RGB+D annotations (PySKL `ntu120_3danno.pkl` / `ntu60_3danno.pkl`) are not
