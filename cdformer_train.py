@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CD-Former training: baseline and head-reset configurations.
+"""CD-Former training: baseline, head reset and ablations (NTU RGB+D 120 and 60).
 
 Protocol (Scientific Reports revision):
   * Model selection uses a validation subset held out from the official TRAINING
@@ -16,9 +16,16 @@ Configurations:
               0.2 and temporal jitter +-6; stage 2: the classification head is
               re-initialised and the encoder is frozen for the first 15 epochs.
 
+Ablations (same recipe and budget as headreset, one thing changed):
+  reset_no_freeze      head reset in stage 2, encoder never frozen
+  no_reset_no_freeze   stage 2 without head reset or freezing (extended training
+                       with the same LR restart: the matched-budget control)
+  notemb / nojemb / noemb   without temporal / joint / both embeddings
+  poolcls / poolavg         CLS token only / average of the tokens only (no CLS)
+
 Per epoch the script prints only:  E001  val_acc=81.23
 Saved in runs/{dataset}_{config}_{protocol}_t{frames}_s{seed}/:
-  stage1_best.pth   best stage-1 checkpoint on validation (headreset only)
+  stage1_best.pth   best stage-1 checkpoint on validation (two-stage configs)
   best_model.pth    final checkpoint (best on validation)
   predictions.npz   test predictions: sample_ids, targets, predictions
   config.json       settings, split sizes and checkpoint hashes
@@ -95,8 +102,10 @@ class NTUDataset(Dataset):
 
 
 class CDFormer(nn.Module):
-    def __init__(self, T, J=25, C=120, d=192, heads=8, layers=12, dropout=0.15, d_ff=2048):
+    def __init__(self, T, J=25, C=120, d=192, heads=8, layers=12, dropout=0.15, d_ff=2048,
+                 temb=True, jemb=True, pool="both"):
         super().__init__()
+        self.use_temb, self.use_jemb, self.pool = temb, jemb, pool
         self.proj = nn.Linear(3, d)
         self.temb = nn.Embedding(T, d)
         self.jemb = nn.Embedding(J, d)
@@ -110,10 +119,17 @@ class CDFormer(nn.Module):
 
     def forward(self, x):
         b, t, j, _ = x.shape
-        x = self.proj(x) + self.temb(torch.arange(t, device=x.device)).unsqueeze(1) \
-            + self.jemb(torch.arange(j, device=x.device))
+        x = self.proj(x)
+        if self.use_temb:
+            x = x + self.temb(torch.arange(t, device=x.device)).unsqueeze(1)
+        if self.use_jemb:
+            x = x + self.jemb(torch.arange(j, device=x.device))
         x = self.norm(self.drop(x.reshape(b, t * j, -1)))
+        if self.pool == "avg":                       # no CLS token at all
+            return self.head(self.enc(x).mean(1))
         x = self.enc(torch.cat([self.cls.expand(b, -1, -1), x], 1))
+        if self.pool == "cls":
+            return self.head(x[:, 0])
         return self.head(x[:, 0] + x[:, 1:].mean(1))
 
 
@@ -132,6 +148,26 @@ def build_splits(data, dataset, protocol):
     return ([pos[i] for i in opt], [pos[i] for i in val], [pos[i] for i in te],
             dict(train=len(opt), validation=len(val), test=len(te),
                  validation_held_out=f"{field}s {groups} of the training partition"), te)
+
+
+FULL = dict(label_smoothing=0.1, tdrop=0.2, jitter=6, freeze_epochs=15, two_stage=True,
+            head_reset=True, temb=True, jemb=True, pool="both")
+CONFIGS = {
+    "baseline": dict(FULL, label_smoothing=0.0, tdrop=0.0, jitter=0, freeze_epochs=0,
+                     two_stage=False, head_reset=False),
+    "headreset": dict(FULL),
+    "reset_no_freeze": dict(FULL, freeze_epochs=0),
+    "no_reset_no_freeze": dict(FULL, freeze_epochs=0, head_reset=False),
+    "notemb": dict(FULL, temb=False),
+    "nojemb": dict(FULL, jemb=False),
+    "noemb": dict(FULL, temb=False, jemb=False),
+    "poolcls": dict(FULL, pool="cls"),
+    "poolavg": dict(FULL, pool="avg"),
+}
+
+
+def components_for(config):
+    return dict(CONFIGS[config])
 
 
 def amp(device):
@@ -154,6 +190,9 @@ def run_stage(stage, model, args, comp, loaders, y_val, device, ckpt):
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     freeze = stage == 2 and comp["freeze_epochs"] > 0
+    if stage == 2 and not freeze:
+        for p in model.enc.parameters():
+            p.requires_grad = True
     if freeze:
         for p in model.enc.parameters():
             p.requires_grad = False
@@ -192,9 +231,7 @@ def run_stage(stage, model, args, comp, loaders, y_val, device, ckpt):
 def main(a):
     seed_everything(a.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    comp = dict(label_smoothing=0.0, tdrop=0.0, jitter=0, freeze_epochs=0, two_stage=False)
-    if a.config == "headreset":
-        comp = dict(label_smoothing=0.1, tdrop=0.2, jitter=6, freeze_epochs=15, two_stage=True)
+    comp = components_for(a.config)
     data = pickle.load(open(a.pkl, "rb"))
     opt_i, val_i, te_i, sizes, te_ids = build_splits(data, a.dataset, a.protocol)
     ann = data["annotations"]
@@ -210,12 +247,16 @@ def main(a):
         test=DataLoader(NTUDataset(ann, te_i, a.frames), batch_size=64, **kw))
     y_val = np.array([int(ann[i]["label"]) for i in val_i])
     C = 120 if a.dataset == "NTU120" else 60
-    model = CDFormer(a.frames, C=C).to(device)
+    model = CDFormer(a.frames, C=C, temb=comp["temb"], jemb=comp["jemb"],
+                     pool=comp["pool"]).to(device)
 
     if comp["two_stage"]:
         run_stage(1, model, a, comp, loaders, y_val, device, out / "stage1_best.pth")
-        nn.init.xavier_uniform_(model.head.weight); nn.init.zeros_(model.head.bias)
-        print("STAGE 2: head reset", flush=True)
+        if comp["head_reset"]:
+            nn.init.xavier_uniform_(model.head.weight); nn.init.zeros_(model.head.bias)
+            print("STAGE 2: head reset", flush=True)
+        else:
+            print("STAGE 2: no head reset", flush=True)
         run_stage(2, model, a, comp, loaders, y_val, device, out / "best_model.pth")
     else:
         run_stage(1, model, a, comp, loaders, y_val, device, out / "best_model.pth")
@@ -238,7 +279,7 @@ if __name__ == "__main__":
     ap.add_argument("--dataset", choices=["NTU120", "NTU60"], default="NTU120")
     ap.add_argument("--protocol", choices=["xsub", "xset", "xview"], required=True)
     ap.add_argument("--frames", type=int, choices=[16, 24, 32], default=32)
-    ap.add_argument("--config", choices=["baseline", "headreset"], required=True)
+    ap.add_argument("--config", choices=list(CONFIGS), required=True)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="runs")
     ap.add_argument("--lr", type=float, default=8e-3)

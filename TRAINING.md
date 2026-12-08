@@ -1,4 +1,4 @@
-# Training CD-Former (baseline and head reset)
+# Training CD-Former (baseline, head reset and ablations)
 
 `cdformer_train.py` trains one run of CD-Former under the protocol used for the
 Scientific Reports revision:
@@ -27,7 +27,20 @@ Scientific Reports revision:
   0.2 and temporal jitter ±6; stage 2 re-initialises the classification head and
   freezes the encoder for its first 15 epochs.
 
-Both: AdamW (lr 8e-3, weight decay 0.1), cosine schedule, effective batch 400
+- Ablations: the head-reset recipe with exactly one change, so they share its
+  budget (same epochs, patience, LR restart and seeds):
+
+| `--config` | Change from `headreset` |
+|---|---|
+| `reset_no_freeze` | head reset in stage 2, encoder never frozen |
+| `no_reset_no_freeze` | stage 2 without head reset or freezing (extended training, same LR restart) |
+| `notemb` | no temporal embedding |
+| `nojemb` | no joint embedding |
+| `noemb` | neither embedding |
+| `poolcls` | CLS token only |
+| `poolavg` | average of the tokens only, no CLS token |
+
+All configurations: AdamW (lr 8e-3, weight decay 0.1), cosine schedule, effective batch 400
 (20 × 20 accumulation), up to 200 epochs per stage, patience 30.
 
 ## Seeds
@@ -42,11 +55,18 @@ python cdformer_train.py --pkl ntu120_3danno.pkl --dataset NTU120 --protocol xsu
     --frames 32 --config headreset --seed 42 --out runs
 ```
 
-All runs (both configurations, NTU120 X-Sub/X-Set and NTU60 X-Sub/X-View,
+All main runs (`BLOCK=main`, the default: baseline and head reset, NTU120 X-Sub/X-Set and NTU60 X-Sub/X-View,
 16/24/32 frames, the four seeds):
 
 ```bash
 PKL120=ntu120_3danno.pkl PKL60=ntu60_3danno.pkl OUT=runs bash run_all.sh
+```
+
+Ablations (32 frames, X-Sub, seeds 42 and 28; NTU120 by default):
+
+```bash
+BLOCK=abl PKL120=ntu120_3danno.pkl OUT=runs bash run_all.sh
+BLOCK=abl DATASETS="NTU120 NTU60" PKL120=... PKL60=... bash run_all.sh   # both datasets
 ```
 
 The script prints one line per epoch (`E001  val_acc=81.23`) and, at the end, the
