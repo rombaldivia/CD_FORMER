@@ -16,10 +16,11 @@ Configurations:
               0.2 and temporal jitter +-6; stage 2: the classification head is
               re-initialised and the encoder is frozen for the first 15 epochs.
 
-Ablations (same recipe and budget as headreset, one thing changed):
+Training-recipe comparisons (same two-stage budget as headreset):
   reset_no_freeze      head reset in stage 2, encoder never frozen
   no_reset_no_freeze   stage 2 without head reset or freezing (extended training
                        with the same LR restart: the matched-budget control)
+Architectural ablations (same one-stage recipe and budget as baseline):
   notemb / nojemb / noemb   without temporal / joint / both embeddings
   poolcls / poolavg         CLS token only / average of the tokens only (no CLS)
 
@@ -152,17 +153,18 @@ def build_splits(data, dataset, protocol):
 
 FULL = dict(label_smoothing=0.1, tdrop=0.2, jitter=6, freeze_epochs=15, two_stage=True,
             head_reset=True, temb=True, jemb=True, pool="both")
+BASELINE = dict(FULL, label_smoothing=0.0, tdrop=0.0, jitter=0, freeze_epochs=0,
+                two_stage=False, head_reset=False)
 CONFIGS = {
-    "baseline": dict(FULL, label_smoothing=0.0, tdrop=0.0, jitter=0, freeze_epochs=0,
-                     two_stage=False, head_reset=False),
+    "baseline": dict(BASELINE),
     "headreset": dict(FULL),
     "reset_no_freeze": dict(FULL, freeze_epochs=0),
     "no_reset_no_freeze": dict(FULL, freeze_epochs=0, head_reset=False),
-    "notemb": dict(FULL, temb=False),
-    "nojemb": dict(FULL, jemb=False),
-    "noemb": dict(FULL, temb=False, jemb=False),
-    "poolcls": dict(FULL, pool="cls"),
-    "poolavg": dict(FULL, pool="avg"),
+    "notemb": dict(BASELINE, temb=False),
+    "nojemb": dict(BASELINE, jemb=False),
+    "noemb": dict(BASELINE, temb=False, jemb=False),
+    "poolcls": dict(BASELINE, pool="cls"),
+    "poolavg": dict(BASELINE, pool="avg"),
 }
 
 
